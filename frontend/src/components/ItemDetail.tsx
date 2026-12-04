@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, mediaUrl } from '../api';
+import { aiError, api, mediaUrl } from '../api';
 import { CATEGORIES, STATUSES } from '../constants';
 import { useCloset } from '../store';
 import type { Item } from '../types';
@@ -32,7 +32,7 @@ export function ItemDetail({ item }: { item: Item }) {
       setPicture(it.cutout_path);
       upsertItem(it); // closet + table show the new picture straight away
     } catch (e) {
-      setSuggestNote(`couldn’t ${keepBackground ? 'restore the photo' : 'cut it out'}: ${e}`);
+      setSuggestNote(aiError(e, 'refine', `couldn’t ${keepBackground ? 'restore the photo' : 'cut it out'}: ${e}`));
     } finally {
       setCutting('');
     }
@@ -52,7 +52,7 @@ export function ItemDetail({ item }: { item: Item }) {
       if (s.color) set('color', s.color);
       setSuggestNote(s.name || s.category || s.color ? '✨ filled in — edit anything, then press save' : 'no suggestion this time');
     } catch (e) {
-      setSuggestNote(String(e).includes('503') ? 'autofill needs the AI model: use “⬇️ AI models” at the top' : 'couldn’t autofill');
+      setSuggestNote(aiError(e, 'naming', 'couldn’t autofill'));
     } finally {
       setSuggesting(false);
     }

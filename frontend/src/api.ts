@@ -3,6 +3,22 @@ import type { Board, Category, Gallery, Item, ItemStatus, Job, Outfit, Wardrobe 
 export const API: string = import.meta.env.VITE_API ?? 'http://127.0.0.1:8000';
 export const mediaUrl = (p?: string | null) => (p ? `${API}/media/${p}` : '');
 
+/** The AI models, as named in 🧠 AI models (for "model missing" messages). */
+export const MODEL_NAMES = {
+  refine: 'Cut-outs (SAM 2.1)',
+  naming: 'Autofill (SmolVLM-500M)',
+  outfit_names: 'Outfit names (Qwen3-VL-2B)',
+  dream: 'Dream up (SD-Turbo)',
+} as const;
+
+/** A friendly message for a failed AI feature: "Model missing: …" when the backend says its model
+ *  isn't downloaded (503), otherwise `fallback`. */
+export function aiError(e: unknown, model: keyof typeof MODEL_NAMES, fallback: string): string {
+  return String(e).includes('503')
+    ? `Model missing: download “${MODEL_NAMES[model]}” in 🧠 AI models at the top.`
+    : fallback;
+}
+
 async function j<T>(path: string, init: RequestInit = {}): Promise<T> {
   const isJson = typeof init.body === 'string';
   const r = await fetch(API + path, {

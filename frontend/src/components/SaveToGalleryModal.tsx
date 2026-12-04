@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { aiError, api } from '../api';
 import type { Gallery, Outfit } from '../types';
 import { GalleryCover, OutfitThumb, outfitBgCss, useEscape } from './OutfitThumb';
 import { Thinking } from './Thinking';
@@ -75,9 +75,7 @@ export function SaveToGalleryModal({ outfit, onClose, onSaved }: {
       if (!names.length) setIdeaNote('no ideas this time — try ✨ again');
       else if (!name.trim()) setName(names[0]);
     } catch (e) {
-      setIdeaNote(String(e).includes('503')
-        ? 'name ideas need the “Outfit names” AI model: use “🧠 AI models” at the top'
-        : 'couldn’t come up with names');
+      setIdeaNote(aiError(e, 'outfit_names', 'couldn’t come up with names'));
     } finally {
       setThinking(false);
     }

@@ -147,6 +147,15 @@ def delete_wardrobe(wardrobe_id: int, session: Session = Depends(get_session)):
 
 # ---------------- items ----------------
 
+def _need_model(key: str) -> None:
+    """503 "model missing" when an AI feature's model isn't downloaded (🧠 AI models), instead of the
+    AI library quietly downloading it on first use with no progress bar."""
+    from .ml import downloads
+    if not downloads.is_installed(key):
+        label = downloads.BY_KEY[key].label
+        raise HTTPException(503, f"model missing: download “{label}” in 🧠 AI models")
+
+
 @app.get("/items", response_model=list[Item])
 def list_items(wardrobe_id: Optional[int] = None, status: Optional[ItemStatus] = None,
                session: Session = Depends(get_session)):
@@ -173,6 +182,7 @@ def upload_item(
     if keep_background:
         picture = img.convert("RGBA")  # fully opaque, so tidy() keeps the whole photo
     else:
+        _need_model("refine")
         picture = ml.segmenter().auto(img)
     item = Item(wardrobe_id=wardrobe_id, category=category or Category.top, status=status,
                 name=name.strip() or "New item")
@@ -187,6 +197,7 @@ def suggest_item(item_id: int, session: Session = Depends(get_session)):
     item = _get(session, Item, item_id)
     if not item.cutout_path:
         raise HTTPException(400, "item has no picture")
+    _need_model("naming")
     try:
         describer = ml.describer()
     except Exception as e:  # packages missing, model not downloaded and offline, …
@@ -208,6 +219,7 @@ def suggest_outfit_names(body: OutfitNamesIn, session: Session = Depends(get_ses
             pieces.append(item.name.strip() or f"{item.color} {item.category.value}".strip())
     if not pieces:
         raise HTTPException(400, "the outfit has no pieces")
+    _need_model("outfit_names")
     try:
         namer = ml.outfit_namer()
     except Exception as e:  # packages missing, model not downloaded and offline, …
@@ -235,6 +247,7 @@ def recut_item(item_id: int, body: RecutIn, session: Session = Depends(get_sessi
     if body.keep_background:
         cutout = img.convert("RGBA")
     elif body.points:
+        _need_model("refine")
         seg = ml.segmenter()
         try:
             seg._sam2_model()  # load first, so "not downloaded" is told apart from a failed cut
@@ -242,6 +255,7 @@ def recut_item(item_id: int, body: RecutIn, session: Session = Depends(get_sessi
             raise HTTPException(503, f"point refining needs the SAM 2 model — get it from “⬇️ AI models” ({e})")
         cutout = seg.with_points(img, [(p.x, p.y, p.label) for p in body.points], key=item.original_path)
     else:
+        _need_model("refine")
         cutout = ml.segmenter().auto(img)
     old = item.cutout_path
     _attach_cutout(session, item, cutout)
@@ -646,6 +660,7 @@ def _generate(body: GenerateIn) -> dict:
 
 @app.post("/generate")
 def generate_item(body: GenerateIn, tasks: BackgroundTasks):
+    _need_model("dream")  # checked before the job starts, so the dialog can say so straight away
     job = _new_job()
     tasks.add_task(_run, job, _generate, body)
     return job

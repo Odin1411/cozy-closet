@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, waitForJob } from '../api';
+import { aiError, api, waitForJob } from '../api';
 import { CATEGORIES, STATUSES } from '../constants';
 import { useCloset } from '../store';
 import type { Category, Item, ItemStatus } from '../types';
@@ -26,7 +26,7 @@ export function DreamModal({ onClose }: { onClose: () => void }) {
       setResult(it);
       upsertItem(it);
     } catch (err) {
-      alert(`Couldn't dream that up: ${err}`);
+      alert(aiError(err, 'dream', `Couldn't dream that up: ${err}`));
     } finally {
       setBusy(false);
     }

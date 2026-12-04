@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, mediaUrl } from '../api';
+import { aiError, api, mediaUrl } from '../api';
 import type { Item } from '../types';
 import { Thinking } from './Thinking';
 
@@ -24,9 +24,7 @@ export function PointRefiner({ item, onUpdated }: { item: Item; onUpdated: (it: 
     try {
       onUpdated(await api.recut(item.id, { points: next }));
     } catch (e) {
-      setError(String(e).includes('503')
-        ? 'Point refining needs the SAM 2 model: get it from “⬇️ AI models” at the top.'
-        : `Couldn’t refine: ${e}`);
+      setError(aiError(e, 'refine', `Couldn’t refine: ${e}`));
       setPoints(points); // that click didn't happen
     } finally {
       setBusy(false);

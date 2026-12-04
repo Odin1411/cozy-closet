@@ -1,7 +1,7 @@
 # 🎀 Cozy Closet
 
 A local wardrobe app: add clothes → auto cut-out → drag them around a cozy room
-(wardrobe · planning table · mannequin) → save plans and outfits to a gallery or your own local folder. Wishlists and AI-generated clothing. The app supports creating outfits for several people and customizing mannequin body type and skintone. 
+(wardrobe · planning table · mannequin) → save plans and outfits to a gallery or your own local folder. Wishlists and AI-generated clothing. The app supports creating outfits for several people and customizing mannequin body type and skin tone. 
 
 The inspiration behind this project is me not keeping track of what's in my wardrobe. With this app I can add all my clothes, plan cute outfits, find new combinations and plan for future purchases! 
  
@@ -48,7 +48,8 @@ React + Konva (the room UI)  ──HTTP──▶  FastAPI (127.0.0.1:8000)
 ## AI models
 
 Everything AI runs on your own computer. The models are downloaded once from inside the app
-(🧠 AI models at the top) and are all optional except the cut-outs.
+(🧠 AI models at the top), and all of them are optional. The app suggests SAM 2.1 (cut-outs) on
+first start; without it you can still add clothes with ➕ just add. A feature whose model isn't downloaded says "model missing" and which one to get.
 
 | Model | Made by | Used for | Download size | License |
 |---|---|---|---|---|

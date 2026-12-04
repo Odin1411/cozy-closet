@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, mediaUrl } from '../api';
+import { aiError, api, mediaUrl } from '../api';
 import { CATEGORIES, STATUSES } from '../constants';
 import { PointRefiner } from './PointRefiner';
 import { useCloset } from '../store';
@@ -138,7 +138,7 @@ export function AddItemModal({ onClose, initialFile = null }: { onClose: () => v
       setKept(keepBackground);
       upsertItem(it);
     } catch (e) {
-      setNote(`Couldn’t add it: ${e}`);
+      setNote(aiError(e, 'refine', `Couldn’t add it: ${e}`) + (String(e).includes('503') ? ' Or use ➕ just add.' : ''));
     } finally {
       setBusy('');
     }
@@ -156,9 +156,7 @@ export function AddItemModal({ onClose, initialFile = null }: { onClose: () => v
       if (s.color) setColor(s.color);
       if (!s.name && !s.category && !s.color) setNote('No suggestion this time. Fill it in yourself ♡');
     } catch (e) {
-      setNote(String(e).includes('503')
-        ? 'Autofill needs the AI model: use “⬇️ AI models” at the top.'
-        : 'Couldn’t autofill. Fill it in yourself ♡');
+      setNote(aiError(e, 'naming', 'Couldn’t autofill. Fill it in yourself ♡'));
     } finally {
       setBusy('');
     }
