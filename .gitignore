@@ -1,0 +1,34 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+dist/
+
+# Local data / secrets
+*.db
+.env
+.env.*
+.cozy-closet/
+
+# Model weights & big files
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Testdata
+testdata/
+
+# Dev / test requirements (local only)
+backend/requirements-dev.txt

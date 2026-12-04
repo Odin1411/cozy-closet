@@ -1,0 +1,24 @@
+# PyTorch's CUDA 12.8 builds, so NVIDIA GPUs get the GPU version of torch.
+# pip still uses the normal package index for everything else, and Macs and
+# machines without a CUDA build fall back to the regular torch.
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+# --- core (enough to run the app + UI) ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlmodel>=0.0.22
+python-multipart>=0.0.9
+pillow>=10.4
+numpy>=1.26
+
+# --- AI core: every model runs in torch (cut-outs, autofill, dream) ---
+torch>=2.7               # 2.7+ has CUDA 12.8 builds (index above); Macs get the normal build
+torchvision>=0.22
+
+# --- cut-outs ---
+# SAM 2.1 (all cut-outs): built into transformers, nothing extra to install (model via ⬇️ AI models)
+
+# --- auto-naming + generation ---
+transformers>=4.57       # SmolVLM auto-naming (app/ml/describe.py); 4.57+ also lets you swap in Qwen3-VL
+diffusers>=0.30
+accelerate>=0.33
